@@ -54,7 +54,7 @@ The API serves these networks:
 
 Sepolia is a testnet. The live list is always available at `GET /chains`.
 
-The SDK can only build transactions on networks that `@enzymefinance/onyx-environment` has a deployment for. Check its `Network` enum before you pick a network for writes.
+The SDK can only build transactions on networks that have a contract release in `@enzymefinance/onyx-environment`. Being in its `Network` enum is not enough: check the `NetworkWithRelease` type, which lists the networks `getEnvironment` accepts.
 
 ---
 
