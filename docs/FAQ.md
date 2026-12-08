@@ -11,13 +11,25 @@ Common questions about the Enzyme Onyx SDK and API.
 | **Read Data**       | Indexed, cached, fast (see below)      | Direct RPC, real-time but slower     |
 | **Write Data**      | Not supported                          | Full transaction support             |
 | **Historical Data** | Time-series financials, past deposits  | Current state only                   |
-| **Rate Limits**     | 200 requests per minute per IP        | RPC provider limits                  |
+| **Rate Limits**     | 200 requests per minute per IP         | RPC provider limits                  |
 | **Authentication**  | None required                          | Wallet signature for writes          |
 | **Use Case**        | Dashboards, analytics, read-heavy apps | Deposits, redemptions, admin actions |
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
 | **Offline Support** | Can cache responses                    | Requires live RPC                    |
 
-**API caching:** history routes (activities, financials, deposits, configuration, moved assets, fee settlements, fee claims) are cached for up to 60 seconds and send a `Cache-Control` header. Other routes are cached for about 10 seconds.
+**API caching:** these routes are cached for up to 60 seconds and send `Cache-Control: public, s-maxage=60, max-age=0`, so a CDN or other shared cache may keep the response for 60 seconds and browsers do not cache it:
+
+- `GET /vaults/{id}/activities`
+- `GET /vaults/{id}/financials`
+- `GET /vaults/{id}/deposits`
+- `GET /vaults/{id}/configuration`
+- `GET /vaults/{id}/moved-assets`
+- `GET /vaults/{id}/components/fee-handler/{address}/fee-settlements`
+- `GET /vaults/{id}/components/fee-handler/{address}/fee-claims`
+- `GET /vaults/{id}/components/sync-deposit-handlers/{address}/deposits`
+- `GET /vaults/{id}/components/sync-redeem-handlers/{address}/redeems`
+
+All other routes, including `GET /vaults/{id}/deposits/{wallet}`, are cached for about 10 seconds.
 
 **Recommendation:** Use a hybrid approach:
 
@@ -68,7 +80,7 @@ The SDK can only build transactions on networks that have a contract release in 
 
 Each IP address can make up to 200 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
 
-History routes are cached for up to 60 seconds, so polling them more than once a minute mostly returns the same data. Other routes are cached for about 10 seconds and can change sooner.
+Every request counts toward the limit, including ones answered from the cache. The 60-second routes listed above return the same response for up to 60 seconds, so polling them more than once a minute gets you nothing new and still uses up your limit. Other routes are cached for about 10 seconds.
 
 ---
 
