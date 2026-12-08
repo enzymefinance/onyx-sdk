@@ -88,14 +88,12 @@ Every request counts toward the limit, including ones answered from the cache. T
 
 Use the `since` parameter on `GET /vaults/{id}/activities` so each poll returns only what is new:
 
-```
-GET /vaults/{id}/activities?since=<id of the last activity you stored>&limit=100
-# results are oldest first; while hasMore is true, repeat with &cursor=<nextCursor> (keep since)
-# store the id of the last activity returned and use it as since on the next poll
-```
+1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?limit=1`. Without `since`, results are newest first, so store the id of that one activity. If the vault has no activity yet, store nothing and repeat this step on the next poll.
+2. **Each poll:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?since=<stored id>&limit=100`. Results are oldest first. While `hasMore` is true, call again with `&cursor=<nextCursor>` added, keeping `since`.
+3. **After the last page:** store the id of the last activity you received. If the poll returned no activities, keep the id you already have. Never send an empty `since`.
 
 A few tips:
 
-- Poll activities at most once a minute. They are a history route, so faster polling mostly returns cached data.
-- For financials, pass `start` and `end` to read only the range you need instead of the full history.
-- An unknown `since` id returns `400 Bad Request`. If that happens, fall back to a full read and store the latest id again.
+- Poll activities at most once a minute. It is one of the 60-second routes, so faster polling returns the same cached data and still counts toward your limit.
+- For financials, pass `start` and `end` (Unix timestamps in seconds) to read only the range you need instead of the full history.
+- `since` returns `400 Bad Request` if the id is empty or is not an activity of this vault, or if you also pass `order=DESC`. If your stored id is rejected, read without `since` (newest first), follow `nextCursor` until you reach activities you already have, then store the id of the first (newest) activity.
