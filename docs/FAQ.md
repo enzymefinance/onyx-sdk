@@ -40,7 +40,7 @@ All other routes, including `GET /vaults/{id}/deposits/{wallet}`, are cached for
 
 ```
 Your App
-├── Display vault list → API (GET /vaults)
+├── Display vault list → API (GET /vault-collections/{id})
 ├── Show vault metrics → API (GET /vaults/{id})
 ├── Show user balance → API (GET /vaults/{id}/deposits/{wallet})
 ├── Request deposit → SDK (Components.ERC7540LikeDepositQueue.requestDeposit)
@@ -64,7 +64,7 @@ The API serves these networks:
 | MegaETH         | 4326     |
 | Sepolia         | 11155111 |
 
-Sepolia is a testnet. The live list is always available at `GET /chains`.
+Sepolia is a testnet. Only the networks in this table are supported, even if `GET /chains` returns others.
 
 The SDK can only build transactions on networks that have a contract release in `@enzymefinance/onyx-environment`. Being in its `Network` enum is not enough: check the `NetworkWithRelease` type, which lists the networks `getEnvironment` accepts.
 
