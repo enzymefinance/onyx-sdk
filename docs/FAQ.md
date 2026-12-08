@@ -17,7 +17,7 @@ Common questions about the Enzyme Onyx SDK and API.
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
 | **Offline Support** | Can cache responses                    | Requires live RPC                    |
 
-**API caching:** these routes are cached on the server for up to 60 seconds and send `Cache-Control: public, s-maxage=60, max-age=0`. Browsers do not cache them. If you put a CDN or other shared cache in front, it may keep a response for another 60 seconds, so data can be up to about 2 minutes old:
+**API caching:** the routes below are cached on the server for up to 60 seconds and send `Cache-Control: public, s-maxage=60, max-age=0`. Browsers do not reuse them without asking the server again. If you put a CDN or other shared cache in front, it may keep a response for another 60 seconds, so data can be up to about 2 minutes old.
 
 - `GET /vaults/{id}/activities`
 - `GET /vaults/{id}/financials`
@@ -80,7 +80,7 @@ The SDK can only build transactions on networks that have a contract release in 
 
 Each IP address can make up to 200 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
 
-Every request counts toward the limit, including ones answered from the cache. The 60-second routes listed above return the same response for up to 60 seconds, so polling them more than once a minute gets you nothing new and still uses up your limit. Other routes are cached for about 10 seconds.
+Every request counts toward the limit, including ones answered from the cache. The 60-second routes listed above return the same response for up to 60 seconds, so polling them more than once a minute gets you nothing new and still uses up your limit.
 
 ---
 
