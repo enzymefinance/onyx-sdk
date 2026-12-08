@@ -72,7 +72,7 @@ The SDK can only build transactions on networks that have a contract release in 
 
 ## Do I need an API key?
 
-**No.** The Onyx Public API requires no authentication. You can start making requests immediately.
+**No.** The Onyx Public API requires no authentication. You can start making requests immediately at `https://api.onyx.enzyme.finance`, the production API. Always use this host.
 
 ---
 
