@@ -48,7 +48,6 @@ Your App
 | BNB Smart Chain | 56       |
 | Avalanche       | 43114    |
 | MegaETH         | 4326     |
-| Rayls           | 72957    |
 | Sepolia         | 11155111 |
 
 Sepolia is a testnet. The live list is always available at `GET /chains`.
