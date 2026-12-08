@@ -17,7 +17,7 @@ Common questions about the Enzyme Onyx SDK and API.
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
 | **Offline Support** | Can cache responses                    | Requires live RPC                    |
 
-**API caching:** these routes are cached for up to 60 seconds and send `Cache-Control: public, s-maxage=60, max-age=0`, so a CDN or other shared cache may keep the response for 60 seconds and browsers do not cache it:
+**API caching:** these routes are cached on the server for up to 60 seconds and send `Cache-Control: public, s-maxage=60, max-age=0`. Browsers do not cache them. If you put a CDN or other shared cache in front, it may keep a response for another 60 seconds, so data can be up to about 2 minutes old:
 
 - `GET /vaults/{id}/activities`
 - `GET /vaults/{id}/financials`
