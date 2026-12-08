@@ -8,14 +8,16 @@ Common questions about the Enzyme Onyx SDK and API.
 
 | Aspect              | API                                    | SDK                                  |
 | ------------------- | -------------------------------------- | ------------------------------------ |
-| **Read Data**       | Indexed, cached, fast (~10s cache)     | Direct RPC, real-time but slower     |
+| **Read Data**       | Indexed, cached, fast (see below)      | Direct RPC, real-time but slower     |
 | **Write Data**      | Not supported                          | Full transaction support             |
 | **Historical Data** | Time-series financials, past deposits  | Current state only                   |
-| **Rate Limits**     | Per IP (capacity reviewed regularly)   | RPC provider limits                  |
+| **Rate Limits**     | 300 requests per minute per IP        | RPC provider limits                  |
 | **Authentication**  | None required                          | Wallet signature for writes          |
 | **Use Case**        | Dashboards, analytics, read-heavy apps | Deposits, redemptions, admin actions |
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
 | **Offline Support** | Can cache responses                    | Requires live RPC                    |
+
+**API caching:** history routes (activities, financials, deposits, configuration, moved assets, fee settlements, fee claims) are cached for up to 60 seconds and send a `Cache-Control` header. Other routes are cached for about 10 seconds.
 
 **Recommendation:** Use a hybrid approach:
 
@@ -37,12 +39,19 @@ Your App
 
 ## What networks are supported?
 
-| Network          | Chain ID |
-| ---------------- | -------- |
-| Ethereum Mainnet | 1        |
-| Arbitrum One     | 42161    |
-| Base             | 8453     |
-| Plume Mainnet    | 98866    |
+| Network         | Chain ID |
+| --------------- | -------- |
+| Ethereum        | 1        |
+| Arbitrum One    | 42161    |
+| Base            | 8453     |
+| Plume           | 98866    |
+| BNB Smart Chain | 56       |
+| Avalanche       | 43114    |
+| MegaETH         | 4326     |
+| Rayls           | 72957    |
+| Sepolia         | 11155111 |
+
+Sepolia is a testnet. The live list is always available at `GET /chains`.
 
 ---
 
@@ -54,4 +63,24 @@ Your App
 
 ## What's the rate limit?
 
-The API is rate-limited per IP address. Capacity is reviewed regularly.
+Each IP address can make up to 300 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
+
+Polling more often than once a minute does not get you fresher data on cached routes, since they are cached for up to 60 seconds.
+
+---
+
+## How do I poll for new activity efficiently?
+
+Use the `since` parameter on `GET /vaults/{id}/activities` so each poll returns only what is new:
+
+```
+GET /vaults/{id}/activities?since=<id of the last activity you stored>&limit=100
+# results are oldest first; while hasMore is true, repeat with &cursor=<nextCursor> (keep since)
+# store the id of the last activity returned and use it as since on the next poll
+```
+
+A few tips:
+
+- Poll every few minutes. More often than that mostly returns cached data.
+- For financials, pass `start` and `end` to read only the range you need instead of the full history.
+- An unknown `since` id returns `400 Bad Request`. If that happens, fall back to a full read and store the latest id again.
