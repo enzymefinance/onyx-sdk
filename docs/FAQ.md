@@ -39,6 +39,8 @@ Your App
 
 ## What networks are supported?
 
+The API serves these networks:
+
 | Network         | Chain ID |
 | --------------- | -------- |
 | Ethereum        | 1        |
@@ -51,6 +53,8 @@ Your App
 | Sepolia         | 11155111 |
 
 Sepolia is a testnet. The live list is always available at `GET /chains`.
+
+The SDK can only build transactions on networks that `@enzymefinance/onyx-environment` has a deployment for. Check its `Network` enum before you pick a network for writes.
 
 ---
 
