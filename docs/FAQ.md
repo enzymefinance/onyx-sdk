@@ -88,12 +88,12 @@ Every request counts toward the limit, including ones answered from the cache. T
 
 Use the `since` parameter on `GET /vaults/{id}/activities` so each poll returns only what is new:
 
-1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?limit=1`. Without `since`, results are newest first, so store the id of that one activity. If the vault has no activity yet, store nothing and repeat this step on the next poll.
+1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?limit=1`. Without `since`, results are newest first, so store `activities[0].id`. If `activities` is empty, the vault has no activity yet: store nothing and repeat this step on the next poll.
 2. **Each poll:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?since=<stored id>&limit=100`. Results are oldest first. While `hasMore` is true, call again with `&cursor=<nextCursor>` added, keeping `since`.
-3. **After the last page:** store the id of the last activity you received. If the poll returned no activities, keep the id you already have. Never send an empty `since`.
+3. **After the last page:** store the `id` of the last item in the last page's `activities`. If the poll returned no activities, keep the id you already have. Never send an empty `since`.
 
 A few tips:
 
-- Poll activities at most once a minute. It is one of the 60-second routes, so faster polling returns the same cached data and still counts toward your limit.
+- Poll activities at most once a minute (see the rate limit section above).
 - For financials, pass `start` and `end` (Unix timestamps in seconds) to read only the range you need instead of the full history.
-- `since` returns `400 Bad Request` if the id is empty or is not an activity of this vault, or if you also pass `order=DESC`. If your stored id is rejected, read without `since` (newest first), follow `nextCursor` until you reach activities you already have, then store the id of the first (newest) activity.
+- `since` returns `400 Bad Request` if the id is empty or is not an activity of this vault, or if you also pass `order=DESC`. If your stored id is rejected, read without `since` (newest first) and follow `nextCursor` until you reach an id you already have, or an activity older than the last one you handled. Handle the new ones you collected oldest first, then store `activities[0].id` from the first page you read (the newest activity).
