@@ -88,13 +88,17 @@ Every request counts toward the limit, including ones answered from the cache. T
 
 Use the `since` parameter on `GET /vaults/{id}/activities` so each poll returns only what is new:
 
-1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?limit=1`. Without `since`, results are newest first, so store `activities[0].id` and `activities[0].timestamp`. If `activities` is empty, the vault has no activity yet: store nothing and repeat this step on the next poll.
+1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?order=ASC&limit=1` to get the vault's oldest activity, and store `activities[0].id`. If `activities` is empty, the vault has no activity yet: store nothing and repeat this step on the next poll.
 2. **Each poll:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?since=<stored id>&limit=100`. Results are oldest first. While `hasMore` is true, call again with `&cursor=<nextCursor>` added, keeping `since`.
-3. **After the last page:** store the `id` and `timestamp` of the last item in the last page's `activities`. If the poll returned no activities, keep the values you already have. Never send an empty `since`.
+3. **After the last page:** store the `id` of the last item in the last page's `activities`. If the poll returned no activities, keep the id you already have.
+
+Only use ids from step 1 or from `since` reads as the next `since`. An id from a normal read (without `since`) can be in a second that is still being indexed, and using it can skip activity for good.
+
+`since` reads only return activity older than the second of the newest fully indexed block, so they run about a second behind the chain. Several blocks can share a second, and this keeps a late block from being skipped. Anything newer shows up on the next poll.
 
 A few tips:
 
 - Poll activities at most once a minute (see the rate limit section above).
 - For financials, pass `start` and `end` (Unix timestamps in seconds) to read only the range you need instead of the full history.
-- `since` returns `400 Bad Request` if the id is empty or is not an activity of this vault, or if you also pass `order=DESC`.
-- If your stored id is rejected, read without `since` (newest first, `limit=100`) and follow `nextCursor` until you reach an activity whose `timestamp` is lower than the one you stored. Handle the activities you collected oldest first, skipping any you already handled. Then store the `id` and `timestamp` of `activities[0]` from the first page you read (the newest activity).
+- `since` returns `400 Bad Request` if the id is empty or malformed, is not an activity of this vault, or if you also pass `order=DESC`.
+- If an id that a `since` read returned earlier now gets a `400`, a chain reorg dropped it. Keep the ids from a few earlier polls, start again from an older one, and skip activities you already have. If none of them work, go back to step 1.
