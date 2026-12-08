@@ -11,7 +11,7 @@ Common questions about the Enzyme Onyx SDK and API.
 | **Read Data**       | Indexed, cached, fast (see below)      | Direct RPC, real-time but slower     |
 | **Write Data**      | Not supported                          | Full transaction support             |
 | **Historical Data** | Time-series financials, past deposits  | Current state only                   |
-| **Rate Limits**     | 300 requests per minute per IP        | RPC provider limits                  |
+| **Rate Limits**     | 200 requests per minute per IP        | RPC provider limits                  |
 | **Authentication**  | None required                          | Wallet signature for writes          |
 | **Use Case**        | Dashboards, analytics, read-heavy apps | Deposits, redemptions, admin actions |
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
@@ -66,7 +66,7 @@ The SDK can only build transactions on networks that `@enzymefinance/onyx-enviro
 
 ## What's the rate limit?
 
-Each IP address can make up to 300 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
+Each IP address can make up to 200 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
 
 History routes are cached for up to 60 seconds, so polling them more than once a minute mostly returns the same data. Other routes are cached for about 10 seconds and can change sooner.
 
