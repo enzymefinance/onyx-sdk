@@ -26,7 +26,7 @@ Common questions about the Enzyme Onyx SDK and API.
 
 ```
 Your App
-├── Display vault list → API (GET /vaults)
+├── Display vault list → API (GET /vault-collections/{id})
 ├── Show vault metrics → API (GET /vaults/{id})
 ├── Show user balance → API (GET /vaults/{id}/deposits/{wallet})
 ├── Request deposit → SDK (Components.ERC7540LikeDepositQueue.requestDeposit)
