@@ -17,7 +17,7 @@ Common questions about the Enzyme Onyx SDK and API.
 | **Dependencies**    | None (REST/fetch)                      | viem, wallet provider, RPC           |
 | **Offline Support** | Can cache responses                    | Requires live RPC                    |
 
-**API caching:** responses can be up to 60 seconds old. Polling more often than once a minute returns the same data. To fetch only new activities, use `since` (see below).
+**API caching:** responses can be up to 60 seconds old. Polling more often than once a minute can return the same data. To fetch only new activities, use `since` (see below).
 
 **Recommendation:** Use a hybrid approach:
 
@@ -68,7 +68,7 @@ The SDK can only build transactions on networks that have a contract release in 
 
 Each IP address can make up to 200 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
 
-Every request counts toward the limit, including ones answered from the cache. Polling more than once a minute gets you nothing new and still uses up your limit.
+Every request counts toward the limit, including ones answered from the cache. Polling more than once a minute often gets you nothing new and still uses up your limit.
 
 ---
 
@@ -76,7 +76,7 @@ Every request counts toward the limit, including ones answered from the cache. P
 
 Use the `since` parameter on `GET /vaults/{id}/activities` so each poll returns only what is new:
 
-1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?order=ASC&limit=1` to get the vault's oldest activity, and store `activities[0].id`. If `activities` is empty, the vault has no activity yet: store nothing and repeat this step on the next poll.
+1. **First run:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?order=ASC&limit=1` to get the vault's oldest activity. Process it and store `activities[0].id`. If `activities` is empty, the vault has no activity yet: store nothing and repeat this step on the next poll.
 2. **Each poll:** call `GET https://api.onyx.enzyme.finance/vaults/{id}/activities?since=<stored id>&limit=100`. Results are oldest first. While `hasMore` is true, call again with `&cursor=<nextCursor>` added, keeping `since`.
 3. **After the last page:** store the `id` of the last item in the last page's `activities`. If the poll returned no activities, keep the id you already have.
 
