@@ -28,7 +28,7 @@ Common questions about the Enzyme Onyx SDK and API.
 
 ```
 Your App
-├── Display vault list → API (GET /vault-collections/{id})
+├── Display vault list → API (GET /vaults)
 ├── Show vault metrics → API (GET /vaults/{id})
 ├── Show user balance → API (GET /vaults/{id}/deposits/{wallet})
 ├── Request deposit → SDK (Components.ERC7540LikeDepositQueue.requestDeposit)
@@ -52,23 +52,19 @@ The API serves these networks:
 | MegaETH         | 4326     |
 | Sepolia         | 11155111 |
 
-Sepolia is a testnet. Only the networks in this table are supported, even if `GET /chains` returns others.
-
-The SDK can only build transactions on networks that have a contract release in `@enzymefinance/onyx-environment`. Being in its `Network` enum is not enough: check the `NetworkWithRelease` type, which lists the networks `getEnvironment` accepts.
+Sepolia is a testnet.
 
 ---
 
 ## Do I need an API key?
 
-**No.** The Onyx Public API requires no authentication. You can start making requests immediately at `https://api.onyx.enzyme.finance`, the production API. Always use this host.
+**No.** The Onyx Public API requires no authentication. You can start making requests immediately.
 
 ---
 
 ## What's the rate limit?
 
 Each IP address can make up to 200 requests per minute. Above that, the API answers with `429 Too Many Requests` and a `Retry-After` header that tells you how many seconds to wait. Back off for at least that long, then retry.
-
-Every request counts toward the limit, including ones answered from the cache. Polling more than once a minute often gets you nothing new and still uses up your limit.
 
 ---
 
@@ -86,7 +82,6 @@ Only use ids from step 1 or from `since` reads as the next `since`. An id from a
 
 A few tips:
 
-- Poll activities at most once a minute (see the rate limit section above).
-- For financials, pass `start` and `end` (Unix timestamps in seconds) to read only the range you need instead of the full history.
+- Poll activities at most once a minute.
 - `since` returns `400 Bad Request` if the id is empty or malformed, is not an activity of this vault, or if you also pass `order=DESC`.
 - If an id that a `since` read returned earlier now gets a `400`, a chain reorg dropped it. Keep the ids from a few earlier polls, start again from an older one, and skip activities you already have. If none of them work, go back to step 1.
